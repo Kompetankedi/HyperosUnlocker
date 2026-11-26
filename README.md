@@ -1,470 +1,163 @@
-# 🔓 HyperOS Bootloader Unlocker v1.2.0 (Pro GUI Edition)
+# 🔓 HyperOS Bootloader Unlocker (WebUI & Docker Edition)
 
 <div align="center">
 
-![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)
-![License](https://img.shields.io/badge/license-Proprietary-red.svg)
-![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)
-![Python](https://img.shields.io/badge/python-3.8+-green.svg)
+![Platform](https://img.shields.io/badge/Platform-Debian%20%7C%20Docker%20%7C%20CasaOS%20%7C%20Windows-blue.svg)
+![Python](https://img.shields.io/badge/Python-3.11+-green.svg)
+![WebUI](https://img.shields.io/badge/WebUI-FastAPI%20%2B%20SSE-00d2ff.svg)
+![Port](https://img.shields.io/badge/Default%20Port-8080-orange.svg)
 
-**Xiaomi HyperOS cihazlar için milisaniyelik hassasiyete sahip profesyonel bootloader kilit açma aracı**
+**Xiaomi HyperOS cihazlar için milisaniyelik Pekin saati senkronizasyonlu Bootloader Kilit Açma Aracı — Linux (Debian), Docker ve CasaOS uyumlu WebUI sürümü.**
 
-[MiuiTürkiye Forum](https://forum.miuiturkiye.net/) | [SerdarOnline](https://forum.miuiturkiye.net/uyeler/serdaronline.99036/)
+[Hızlı Kurulum (Docker)](#-docker-compose-ile-kurulum) • [CasaOS Import](#-casaosa-import-etme) • [Token Alma](#-token-ve-user-id-alma) • [Ayarlar](#%EF%B8%8F-ayarlar-ve-özellikler)
 
 </div>
 
 ---
 
-## 🔱 Kaynak ve Teşekkür
+## 📌 Proje Hakkında ve Kaynak
 
-Bu proje, **[pwnj/auto-hyperos-unlocker](https://github.com/pwnj/auto-hyperos-unlocker)** projesinden esinlenilerek ve temelleri üzerine inşa edilerek geliştirilmiştir. Orijinal mantık ve API keşifleri için **pwnj**'ye teşekkürlerimi sunarım.
+Bu depo, **[SerdarOnline](https://forum.miuiturkiye.net/uyeler/serdaronline.99036/)** tarafından geliştirilen ([pwnj/auto-hyperos-unlocker](https://github.com/pwnj/auto-hyperos-unlocker) temelli) **HyperOS Bootloader Unlocker v1.2** projesinin **Linux (Debian)**, **Docker** ve **CasaOS** üzerinde 7/24 çalışabilecek şekilde yeniden düzenlenmiş **WebUI** forkudur.
 
-**Forked & Enhanced by SerdarOnline:** Bu sürüm, orijinal scriptin üzerine profesyonel bir **PyQt5 GUI**, **Kalıcı Log Sistemi**, **Otomatik Optimizasyon**, **System Tray Desteği** ve **Otomatik Token Çekici** eklenmiş geliştirilmiş halidir.
-
-**MiuiTürkiye Community Edition** - Türk Xiaomi topluluğu için optimize edilmiş.
+Orijinal Windows PyQt5 (`hyperosunlocker_gui.py`) ve CLI (`hyperosunlocker.py`) dosyaları korunmuş olup, tarayıcı üzerinden yönetilebilen hafif bir **FastAPI + Server-Sent Events (SSE)** servisi (`web_app/`) eklenmiştir.
 
 ---
 
-## ✨ Öne Çıkan Özellikler
+## ✨ Öne Çıkan Özellikler (WebUI)
 
-### 🖥️ **Modern Arayüz**
-* **PyQt5 GUI:** Kullanımı kolay, profesyonel karanlık tema
-* **Canlı Log:** Renkli ve detaylı işlem günlüğü
-* 📁 **Kalıcı Log Sistemi** - Tüm işlemler EXE'nin yanında `logs/` klasörüne kaydedilir
-* **System Tray:** Arka planda çalışma desteği
-* **Splash Screen:** MiuiTürkiye forum logosu ile profesyonel açılış
-
-### 🕒 **Milisaniyelik Hassasiyet**
-* **NTP Zaman Senkronizasyonu:** Pekin atomik saati ile milisaniyelik tam uyum
-* **Feed Time Kontrolü:** İnternet hızınıza göre optimize edilebilir (varsayılan: 450ms)
-* **Ping Ölçümü:** Endpoint'lere gerçek zamanlı ping testi
-
-### 🌍 **Global Multi-Region Desteği**
-* **Singapur API:** Ana endpoint (doğrulanmış ve çalışıyor) ✅
-* **Akıllı Failover:** Bir sunucu hata verirse otomatik yedek sunucuya geçiş
-* **Connection Pre-warming:** TCP/SSL bağlantılarını önceden ısıtma
-
-### 🔑 **Otomatik Token Sistemi**
-* **Selenium Auto-Login:** Token ve User ID'yi otomatik çeker
-* **ChromeDriver Auto-Manager:** webdriver-manager ile otomatik uyumlu sürüm indirme
-* **Bot Protection Bypass:** Gelişmiş Chrome seçenekleri ile bot algılama önleme
-* **Manuel Giriş:** İsteğe bağlı manuel token girişi
-* **Interactive CLI:** CLI versiyonunda interaktif token girişi
-
-### ⚡ **Akıllı Optimizasyon**
-* **Otomatik Ping Testi:** Bağlantı kalitesine göre ayar önerisi
-* **Gelişmiş Ayarlar:** Failover, timeout, thread aralığı konfigürasyonu
-* **Test Modu:** Zaman beklemeden direkt test etme
-
-### 💻 **Dual Mode**
-* **GUI Version:** Grafiksel arayüz ile kolay kullanım (önerilen)
-* **CLI Version:** Komut satırı için hafif versiyon
-* **Her iki versiyon da log kaydı yapıyor**
+- 🌐 **Modern Karanlık Web Arayüzü:** Masaüstü ve mobil tarayıcılardan tam kontrol (`http://SUNUCU_IP:8080`).
+- 📡 **Canlı Log Akışı (SSE):** İstek sürecini başlattıktan sonra tarayıcıyı kapatsanız bile container arka planda beklemeye devam eder; tekrar açtığınızda tüm logları ve geri sayımı canlı görürsünüz.
+- ⏰ **NTP Pekin Saati (`Asia/Shanghai`) Senkronizasyonu:** `pool.ntp.org` ve yedek NTP sunucularıyla (`time.google.com`, `time.cloudflare.com`, `ntp.aliyun.com`) milisaniyelik senkronizasyon; uzak beklemede düşük CPU tüketimi, son saniyelerde milisaniye hassasiyeti.
+- 📡 **İstekten 1 Dakika Önce Ping Testi (Toggle):** Ayarlardaki aç/kapat anahtarı ile tetiklenmeden 60 saniye önce `sgp-api.buy.mi.com` gecikmesini otomatik ölçüp loglar ve önerilen Feedtime/Thread Aralığını gösterir.
+- ⚡ **Otomatik Optimizasyon:** 3 örneklemeli ping testiyle bağlantı kalitesine göre ideal `Feedtime (ms)` ve `Thread Aralığı (ms)` değerlerini otomatik uygular.
+- 🍪 **Akıllı Cookie Ayrıştırıcı & Token Kontrolü:** Masaüstü tarayıcı penceresi açmadan ham `Cookie:` başlığını veya Cookie-Editor JSON çıktısını yapıştırarak `new_bbs_serviceToken` ve `userId` alanlarını doldurur; **Token & Yetki Durumu Kontrol Et** butonuyla `bl-switch/state` üzerinden hesabı doğrular.
+- 💾 **Kalıcı Ayarlar & İndirilebilir Loglar:** Tüm ayarlar `/app/data/config.json` dosyasında, loglar `/app/logs/` klasöründe saklanır ve WebUI içinden `.log` olarak indirilebilir.
+- 🏠 **CasaOS & Çoklu Mimari Desteği:** `python:3.11-slim-bookworm` tabanlı imaj `amd64` ve `arm64` mimarilerinde çalışır.
 
 ---
 
-## 📖 İçindekiler
+## 🐳 Docker Compose ile Kurulum (Debian / Ubuntu)
 
-- [Kurulum](#-kurulum)
-- [Kullanım](#-kullanım-kılavuzu)
-- [Log Sistemi](#-log-sistemi-v120)
-- [Gelişmiş Ayarlar](#-gelişmiş-ayarlar)
-- [Sorun Giderme](#-sorun-giderme)
-- [Değişiklik Günlüğü](#-değişiklik-günlüğü)
-- [Lisans](#-lisans)
-
----
-
-## �️ Kurulum
-
-### 📥 Windows Kullanıcıları (Önerilen)
-
-**EXE ile Kullanım (Kurulum Gerektirmez):**
-1. Release sayfasından `HyperOSUnlocker.exe` dosyasını indirin
-2. Dosyayı çift tıklayarak çalıştırın
-3. Windows Defender uyarısı gelirse: "Daha fazla bilgi" → "Yine de çalıştır"
-
-> 💡 EXE dosyası PyInstaller ile paketlenmiştir. Kaynak kod tamamen açık ve incelenebilir.
-
-### 🐍 Python ile Çalıştırma
-
-1. Python 3.8 veya üzeri bir sürümün yüklü olduğundan emin olun
-2. Gerekli kütüphaneleri yükleyin:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. **GUI** uygulamasını çalıştırın:
-   ```bash
-   python hyperosunlocker_gui.py
-   ```
-4. **CLI** versiyonunu çalıştırın:
-   ```bash
-   python hyperosunlocker.py
-   ```
-
-**Gerekli Paketler:**
-- `PyQt5==5.15.10` - GUI framework
-- `selenium==4.16.0` + `webdriver-manager==4.0.2` - Otomatik token alma ve ChromeDriver yönetimi
-- `urllib3==2.1.0`, `ntplib==0.4.0`, `pytz==2024.1` - Network & Time sync
-
----
-
-## � Kullanım Kılavuzu
-
-### 🖥️ GUI Versiyonu (Önerilen)
-
-#### **Hızlı Başlangıç:**
-
-1. **Token Al:**
-   - Uygulamayı açın ve **"🔑 Otomatik Token ve User ID Al"** butonuna tıklayın
-   - Açılan Chrome penceresinde **Xiaomi Community** hesabınıza giriş yapın
-   - Token ve User ID otomatik alınacak ve kutulara yazılacak
-
-2. **Ayarlar:**
-   - **Thread Sayısı:** İnternet hızınıza göre 10-20 arası önerilir
-   - **Feed Time (ms):** İnternet pinginize göre 400-500ms arası idealdir
-   - **⚡ Otomatik Optimizasyon** butonu ile ping testi yapıp otomatik ayarlayabilirsiniz
-
-3. **Gelişmiş Ayarlar (İsteğe Bağlı):**
-   - **"🔧 Gelişmiş Ayarlar..."** butonuyla failover, timeout ayarlarını yapılandırın
-
-4. **Başlat:**
-   - Saat **23:59:00** civarında **"🚀 Başlat"** butonuna basın
-   - Program otomatik olarak:
-     - ⏰ Pekin saati ile senkronize olacak
-     - 📡 Ping testi yapacak
-     - ⏳ Gece 00:00'a kadar bekleyecek
-     - 🚀 Feed Time süresinde önce istekleri gönderecek
-
-5. **İzle:**
-   - Log ekranından sunucu yanıtlarını ve milisaniyeleri takip edin
-   - 📁 Tüm işlemler otomatik olarak `logs/` klasörüne kaydedilir
-
-#### **Test Modu:**
-- **"🧪 Test Et"** butonuyla zaman beklemeden direkt test edebilirsiniz
-- Kotanızı kullanmadan sistem kontrolü yapabilirsiniz
-
----
-
-### 💻 CLI Versiyonu
-
-#### **Yöntem 1: İnteraktif Giriş (Önerilen)**
 ```bash
-python hyperosunlocker.py
-```
-Program açıldığında menüden **"1"** seçip TOKEN'ı girebilirsiniz.
-
-#### **Yöntem 2: Kod İçinde Ayarlama**
-`hyperosunlocker.py` dosyasını açın ve değerleri güncelleyin:
-```python
-TOKEN = "your_token_here"
-USER_ID = "your_user_id_here"
-THREAD_COUNT = 10
-FEEDTIME_MS = 450
+git clone https://github.com/Kompetankedi/HyperosUnlocker.git
+cd HyperosUnlocker
+docker compose up -d --build
 ```
 
-Ardından çalıştırın:
+Tarayıcınızdan erişim:
+```text
+http://SUNUCU_IP:8080
+```
+
+Durdurmak veya güncellemek için:
 ```bash
-python hyperosunlocker.py
+git pull
+docker compose up -d --build
 ```
 
 ---
 
-## 📁 Log Sistemi (v1.2.0)
+## 🏠 CasaOS'a Import Etme
 
-### Otomatik Log Kaydı
+1. Debian / CasaOS sunucunuzda SSH ile projeyi indirip yerel Docker imajını oluşturun:
+   ```bash
+   git clone https://github.com/Kompetankedi/HyperosUnlocker.git
+   cd HyperosUnlocker
+   docker build -t hyperos-unlocker:latest .
+   ```
+   *(İsteğe bağlı olarak veri klasörlerini önceden oluşturabilirsiniz: `sudo mkdir -p /DATA/AppData/hyperosunlocker/data /DATA/AppData/hyperosunlocker/logs`)*
+2. **CasaOS Web Arayüzü**nü açın → **App Store** → Sağ üstten **Custom Install** → **Import**.
+3. Depodaki [`casaos-compose.yml`](casaos-compose.yml) dosyasını yükleyin veya içeriğini yapıştırın.
+4. Gerekirse dış portu (`8080`) boş bir portla değiştirip **Install** deyin.
+5. CasaOS ana ekranındaki **HyperOS Unlocker** simgesinden WebUI'a erişin.
 
-Program çalıştığında **EXE'nin yanında** otomatik olarak `logs/` klasörü oluşturur ve tüm işlemleri kaydeder.
-
-#### GUI Log Formatı:
-```
-logs/hyperosunlocker_20260210_143055.log
-```
-
-#### CLI Log Formatı:
-```
-logs/hyperosunlocker_cli_20260210_143055.log
-```
-
-### Log Dosyası İçeriği
-
-```log
-============================================================
-HyperOS Bootloader Unlocker - Log Dosyası
-Başlangıç: 2026-02-10 14:30:55
-Copyright © 2026 SerdarOnline
-============================================================
-
-[2026-02-10 14:30:55] [SUCCESS] 🚀 Program başlatıldı - HyperOS Bootloader Unlocker v1.1.0
-[2026-02-10 14:30:55] [INFO] 📁 Log dosyası: C:\...\logs\hyperosunlocker_20260210_143055.log
-[2026-02-10 14:30:56] [INFO] ⏰ Zaman senkronize ediliyor...
-[2026-02-10 14:30:57] [SUCCESS] ✅ Pekin Saati: 22:30:57
-[2026-02-10 14:30:58] [INFO] 📡 SGP API Ping: 89ms
-[2026-02-10 14:30:59] [INFO] 🎯 Hedef Saat: 00:00:00
-[2026-02-10 14:30:59] [INFO] 🚀 Tetiklenme: 23:59:59.550
-...
-[2026-02-10 23:59:59] [INFO] [Thread-0] Başvuru gönderiliyor...
-[2026-02-10 23:59:59] [SUCCESS] ✅ Token bulundu
-[2026-02-10 23:59:59] [SUCCESS] 🎉 BAŞARILI! Kilit açma izni alındı!
-
-============================================================
-Program Kapandı: 2026-02-10 15:22:10
-============================================================
-```
-
-### Log Özellikleri
-
-- ✅ **Timestamp:** Her satırda tarih ve saat
-- ✅ **Log Level:** INFO, SUCCESS, WARNING, ERROR
-- ✅ **Emoji Korunur:** Dosyada da emoji karakterler var
-- ✅ **Session Lifecycle:** Başlangıç ve bitiş logları
-- ✅ **Clean Text:** HTML/ANSI kodları temizlenmiş
-- ✅ **Ctrl+C Safe:** Program kapatılırken bile log kaydedilir
-- ✅ **Unique Filenames:** Timestamped - eski loglar silinmez
-
-### Log Kullanımı
-
-**GUI'de Log Dosya Bilgisi:**
-- Ana pencerede `📁 Loglar kaydediliyor: hyperosunlocker_YYYYMMDD_HHMMSS.log` yazısı görünür
-- Fare ile üzerine gelince tam dosya yolu gösterilir
-
-**Log Temizleme:**
-- **"🗑️ Temizle"** butonu sadece ekranı temizler
-- Dosyada session separator eklenir:
-  ```
-  ------------------------------------------------------------
-  LOG TEMİZLENDİ - Yeni Oturum Başladı
-  ------------------------------------------------------------
-  ```
-
-**Log Analizi:**
+**CasaOS Güncelleme:**
 ```bash
-# Hata loglarını filtreleme
-findstr "ERROR" logs\hyperosunlocker_20260210_143055.log
+cd HyperosUnlocker
+git pull
+docker build -t hyperos-unlocker:latest .
+```
+Ardından CasaOS arayüzünde uygulama kartından **⋮ → Settings → Save** yapmanız yeterlidir (`/DATA/AppData/hyperosunlocker` içindeki ayar ve loglarınız korunur).
 
-# Başarılı istekleri görme
-findstr "BAŞARILI" logs\hyperosunlocker_20260210_143055.log
+---
 
-# Thread aktivitelerini takip
-findstr "Thread" logs\hyperosunlocker_20260210_143055.log
+## 🐍 Docker Olmadan Debian / Linux Üzerinde Çalıştırma
+
+```bash
+git clone https://github.com/Kompetankedi/HyperosUnlocker.git
+cd HyperosUnlocker
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-web.txt
+PORT=8080 python -m web_app.server
 ```
 
 ---
 
-## 🔧 Gelişmiş Ayarlar
+## 🔑 Token ve User ID Alma
 
-### Ayarlar Paneli
+Headless Linux/Docker ortamında Chrome penceresi açılmadığı için token bilgisini kendi tarayıcınızdan alabilirsiniz:
 
-**"🔧 Gelişmiş Ayarlar..."** butonu ile açılan popup'ta:
-
-#### 1. **Failover Denemesi** (1-5)
-- Bir sunucu hata verdiğinde kaç farklı bölge denenir
-- Varsayılan: **2 deneme**
-- Yüksek değerler daha fazla failover sağlar
-
-#### 2. **Thread Aralığı** (0-50ms)
-- Her thread arasındaki başlatma gecikmesi
-- Varsayılan: **5ms**
-- Düşük ping: 3ms | Yüksek ping: 10-15ms
-
-#### 3. **İstek Timeout** (1-10 saniye)
-- HTTP istekleri için maksimum bekleme
-- Varsayılan: **2 saniye**
-- Yavaş bağlantı: 3-5 saniye | Hızlı: 1-2 saniye
-
-#### 4. **DNS Ön Belleğe Alma** (✓/✗)
-- Program başlamadan önce DNS çözümlemesi yapar
-- Varsayılan: **Aktif**
-- İlk isteklerde gecikme önler
-
-#### 5. **Kullanılacak Bölgeler**
-- 🇸🇬 **Singapur API** (SADECE BU ÇALIŞIYOR) ✅
-- Diğer endpoint'ler şu anda devre dışı
-
-> ⚠️ **Önemli:** Test sonuçlarına göre sadece Singapur API doğrulanmıştır.
+1. Tarayıcınızda `https://new.c.mi.com/global/` adresine gidip Xiaomi hesabınızla giriş yapın.
+2. **Yöntem A (DevTools → Application):** `F12` → **Application** → **Cookies** → `https://new.c.mi.com` altından `new_bbs_serviceToken` ve `userId` değerlerini kopyalayın.
+3. **Yöntem B (Toplu Cookie Yapıştırma):** `F12` → **Network** sekmesinden bir `mi.com` isteğinin **Request Headers → Cookie** satırını tamamen kopyalayıp WebUI'daki **🍪 Cookie Yapıştır** penceresine yapıştırın; otomatik ayrıştırılır.
+4. **Doğrulama:** **🔍 Token & Yetki Durumu Kontrol Et** butonuna basarak token geçerliliğini test edin.
 
 ---
 
-## 🔄 Değişiklik Günlüğü
+## ⚙️ Ayarlar ve Özellikler
 
-### **v1.2.0** - *13 Şubat 2026* ⭐ **GÜNCEL** ( cloude33 Bildiri için teşekkürler )
-- 📂 Log klasörü konumu optimize edildi - EXE'nin yanında `logs/` oluşturulur
-- 🔧 ChromeDriver yönetimi iyileştirildi - webdriver-manager standart API kullanımı
-- 🛠️ EXE ve script modları için akıllı path detection (sys.frozen kontrolü)
-- 🚨 ChromeDriver hata raporlama detaylandırıldı (150 karakter mesaj)
-- 💡 Gelişmiş hata çözüm önerileri eklenildi
-- 🐛 cache_valid_range uyumluluk sorunu düzeltildi
-- 📝 README.md ChromeDriver dokümantasyonu güncellendi
-
-### **v1.1.0** - *10 Şubat 2026*
-- 📁 Kalıcı log sistemi - Tüm işlemler `logs/` klasörüne kaydedilir
-- 📊 Session lifecycle tracking (başlangıç/bitiş/hata logları)
-- 🧹 HTML tag cleaning - Log dosyalarında temiz metin
-- 💻 CLI versiyonunda da log desteği
-- 📝 Dual output (ekran + dosya)
-- 🔄 ChromeDriver otomatik güncelleme - Chrome tarayıcı sürümü ile tam uyum
-- 🛡️ Bot protection bypass - Gelişmiş Chrome seçenekleri
-- 🚨 Akıllı hata mesajları - ChromeDriver sorunları için detaylı çözümler
-- 📦 webdriver-manager 4.0.2 güncellemesi
-
-### **v1.0.0** - *9 Şubat 2026*
-- 🖥️ PyQt5 GUI ile profesyonel arayüz
-- 🔑 Selenium otomatik token alma
-- ⚡ Ping bazlı otomatik optimizasyon
-- 🔧 Gelişmiş ayarlar paneli
-- 🎬 MiuiTürkiye splash screen
-- 🔔 System tray desteği
-- 💻 CLI dual mode
+| Ayar | Aralık / Varsayılan | Açıklama |
+| :--- | :--- | :--- |
+| **Thread Sayısı** | `1–50` (Varsayılan: `10`) | Aynı anda gönderilecek paralel istek thread sayısı |
+| **Feedtime (ms)** | `0–5000` (Varsayılan: `450`) | Pekin `00:00:00` hedefinden kaç milisaniye önce tetikleneceği |
+| **1 Dk Önce Ping Testi** | Toggle (Varsayılan: Kapalı) | Tetiklenmeden 60 saniye önce `sgp-api.buy.mi.com` ping testi yapar |
+| **Failover Denemesi** | `1–5` (Varsayılan: `2`) | Hata/yoğunluk durumunda yeniden deneme sayısı |
+| **Thread Aralığı (ms)** | `0–50` (Varsayılan: `5`) | Her thread başlatma arasındaki gecikme |
+| **İstek Timeout (sn)** | `1–10` (Varsayılan: `2.0`) | HTTP bağlantı ve okuma zaman aşımı |
+| **DNS Ön Belleğe Alma** | Aktif / Pasif (Varsayılan: Aktif) | Bekleme öncesi Xiaomi API alan adlarının DNS çözümlemesini yapar |
+| **NTP Sunucusu** | Varsayılan: `pool.ntp.org` | Pekin saati senkronizasyonu için birincil NTP sunucusu |
 
 ---
 
-## ⚠️ Feragatname (Disclaimer)
+## 🗂️ Proje Yapısı
 
-Bu araç tamamen **eğitim amaçlı** ve Xiaomi'nin resmi başvuru sistemini kolaylaştırmak için yapılmıştır. 
-
-**Önemli Notlar:**
-- Hesabınızın başvuru kriterlerini karşılaması gerekir (30 günlük hesap, topluluk puanı vb.)
-- Aracın kullanımıyla ilgili sorumluluk kullanıcıya aittir
-- Herhangi bir cihaz hasarı, veri kaybı veya garanti kaybından geliştirici sorumlu değildir
-- Kullanım riski tamamen kullanıcıya aittir
-
----
-
-## 🎯 Başarı Sonrası
-
-### Bootloader Kilidi Açma
-
-1. **Mi Unlock Tool İndirin:**
-   - [Resmi İndirme Linki](https://en.miui.com/unlock/download_en.html)
-   - Windows PC gerekir
-
-2. **Cihazınızı Bağlayın:**
-   - USB Debugging açık olmalı
-   - Mi Unlock Tool'u çalıştırın
-   - Hesabınızla giriş yapın
-
-3. **Kilidi Açın:**
-   - "Unlock" butonuna tıklayın
-   - Bekleme süresi varsa bekleyin (genelde 168 saat)
-   - İzin aldıysanız direkt açılır
-
-4. **Custom ROM Yükleyin:**
-   - TWRP Recovery kurun
-   - İstediğiniz custom ROM'u flash edin
+```text
+HyperosUnlocker/
+├── web_app/                  # Linux/Docker FastAPI WebUI uygulaması
+│   ├── core.py               # NTP senkronizasyonu, worker motoru, ping & log yönetimi
+│   ├── server.py             # FastAPI REST & SSE sunucusu
+│   └── static/               # Web arayüzü (index.html, style.css, app.js)
+├── Dockerfile                # Debian Bookworm (python:3.11-slim-bookworm) imaj tanımı
+├── docker-compose.yml        # Standart Docker Compose kurulumu
+├── casaos-compose.yml        # CasaOS Import (x-casaos) uyumlu compose dosyası
+├── requirements-web.txt      # WebUI Python bağımlılıkları
+├── DOCKER_CASAOS.md          # Detaylı Docker & CasaOS kurulum notları
+├── hyperosunlocker_gui.py    # Orijinal Windows PyQt5 masaüstü arayüzü
+├── hyperosunlocker.py        # Orijinal CLI sürümü
+└── requirements.txt          # Orijinal masaüstü sürümü bağımlılıkları
+```
 
 ---
 
-## ❓ Sorun Giderme
+## 🔌 HTTP API Uç Noktaları
 
-### Yaygın Sorunlar ve Çözümleri:
-
-**🔴 "TOKEN ayarlanmamış" Hatası**
-- CLI versiyonunda interaktif menüden TOKEN girin veya kod içinde ayarlayın
-
-**🔴 "NTP Hatası" - Zaman Senkronizasyonu**
-- İnternet bağlantınızı kontrol edin
-- Firewall'un NTP portunu (123/UDP) engellemediğinden emin olun
-
-**🔴 "Kota Dolmuş (Quota Reached)"**
-- Günlük kota limitine ulaşmışsınız
-- Bu program tam da bu sorunu çözmek için tasarlandı - timing çok önemli!
-
-**🔴 Yüksek Ping (>200ms)**
-- Feed Time değerini artırın: 600-750ms
-- Thread Aralığını 10-15ms yapın
-- VPN kullanıyorsanız kapatın
-
-**🔴 Windows Defender Uyarısı**
-- "Daha fazla bilgi" → "Yine de çalıştır"
-- Kod açık kaynak - incelenebilir
-
-**🔴 Log Dosyası Oluşturulmuyor**
-- Program klasöründe yazma izni kontrolü
-- Admin olarak çalıştırmayı deneyin
-
-**🔴 "ChromeDriver only supports Chrome version X" Hatası**
-- webdriver-manager otomatik olarak uyumlu sürümü indirir
-- Eğer hata devam ederse:
-  1. Chrome tarayıcınızı güncelleyin: `chrome://settings/help`
-  2. ChromeDriver cache'ini manuel temizleyin:
-     ```powershell
-     Remove-Item -Recurse -Force "$env:USERPROFILE\.wdm\drivers\chromedriver"
-     ```
-  3. Programı tekrar çalıştırın
-
-**🔴 "Session Not Created" - Tarayıcı Başlatılamıyor**
-- webdriver-manager otomatik ChromeDriver yönetimi etkin
-- Windows Defender/Antivirus'ün Chrome'u engellemediğinden emin olun
-- Chrome tarayıcınızı güncelleyin: `chrome://settings/help`
-
-**🔴 Selenium "No module named 'email'" Hatası**
-- Python paketleri eksik, yeniden yükleyin:
-  ```bash
-  pip install --upgrade -r requirements.txt
-  ```
-
-> 💬 **Daha fazla yardım için:** [MiuiTürkiye Forum](https://forum.miuiturkiye.net/) üzerinden SerdarOnline'a mesaj gönderebilirsiniz.
+- `GET /` — WebUI arayüzü
+- `GET /api/health` — Container healthcheck (`{"status": "ok", "state": "..."}`)
+- `GET /api/status` — Mevcut durum, Pekin saati, yapılandırma ve log arabelleği
+- `GET /api/events` — Canlı durum ve log akışı (SSE)
+- `POST /api/config` — Ayarları kaydetme
+- `POST /api/parse-cookie` — Ham Cookie / JSON metninden Token ve User ID ayrıştırma
+- `POST /api/check-token` — `bl-switch/state` üzerinden hesap durumu kontrolü
+- `POST /api/optimize` — Ping testi ve otomatik Feedtime/Thread Aralığı optimizasyonu
+- `POST /api/start` / `POST /api/test` / `POST /api/stop` — Zamanlanmış başlatma, anlık test ve durdurma
+- `GET /api/logs/files` & `GET /api/logs/download/{filename}` — Log dosyalarını listeleme ve indirme
 
 ---
 
-## 📄 Lisans
+## ⚠️ Feragatname ve Lisans
 
-**Copyright © 2026 SerdarOnline. Tüm hakları saklıdır.**
-
-Bu yazılım SerdarOnline tarafından geliştirilmiştir. Telif hakkı koruması altındadır.
-
-**Kullanım Koşulları:**
-- ✅ Kişisel kullanım için ücretsiz
-- ✅ Kaynak kod incelenebilir
-- ❌ Ticari kullanım yasaktır
-- ❌ Kod değiştirme ve dağıtma yasaktır
-- ❌ Yazar bilgisi silinmesi yasaktır
-
----
-
-## 🤝 Katkıda Bulunma
-
-Hataları bildirmek veya yeni özellikler eklemek için:
-- 🐛 **Bug Raporu:** GitHub Issues
-- 💬 **Öneriler:** [MiuiTürkiye Forum](https://forum.miuiturkiye.net/)
-- 💻 **Pull Request:** Katkılarınızı bekliyoruz
-
-**Main Repository:** [pwnj/auto-hyperos-unlocker](https://github.com/pwnj/auto-hyperos-unlocker)
-
----
-
-## 👨‍💻 Geliştirici
-
-**SerdarOnline**  
-MiuiTürkiye Forum Üyesi
-
-- 🌐 **Forum:** [MiuiTürkiye](https://forum.miuiturkiye.net/)
-- 👤 **Profil:** [SerdarOnline](https://forum.miuiturkiye.net/uyeler/serdaronline.99036/)
-- 💬 **Destek:** Forum üzerinden özel mesaj
-
----
-
-## 🙏 Teşekkürler
-
-- **[pwnj](https://github.com/pwnj)** - Orijinal proje ve API keşifleri için
-- **MiuiTürkiye Topluluğu** - Test ve geri bildirimler için
-- **Forum Üyeleri** - Destek ve öneriler için
-- **Xiaomi Kullanıcıları** - Bootloader özgürlüğü için mücadele edenler
-
----
-
-<div align="center">
-
-**🔓 HyperOS özgürlüğünün tadını çıkarın!**
-
-*Made with ❤️ by SerdarOnline for MiuiTürkiye Community*
-
-**v1.2.0 - Enhanced & Optimized!** 🚀✨
-
----
-
-[![MiuiTürkiye](https://img.shields.io/badge/MiuiTürkiye-Forum-FF6600?style=for-the-badge&logo=xiaomi)](https://forum.miuiturkiye.net/)
-[![SerdarOnline](https://img.shields.io/badge/Developer-SerdarOnline-blue?style=for-the-badge)](https://forum.miuiturkiye.net/uyeler/serdaronline.99036/)
-[![Original](https://img.shields.io/badge/Forked_from-pwnj-green?style=for-the-badge&logo=github)](https://github.com/pwnj/auto-hyperos-unlocker)
-
-</div>
+- Bu araç eğitim amaçlıdır ve kullanım sorumluluğu tamamen kullanıcıya aittir.
+- Xiaomi'nin bootloader başvuru şartlarının (hesap yaşı, topluluk seviyesi vb.) hesap tarafından karşılanması gerekir.
+- Orijinal çekirdek yazılım ve lisans koruması: **Copyright © 2026 SerdarOnline** ([MiuiTürkiye Forum](https://forum.miuiturkiye.net/)).
+- Kaynak kod kişisel kullanım için açıktır; ticari kullanım ve yazar bilgisi kaldırma yasaktır.
