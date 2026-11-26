@@ -1,0 +1,18 @@
+services:
+  hyperos-unlocker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: hyperos-unlocker:latest
+    container_name: hyperos-unlocker
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - TZ=Europe/Istanbul
+      - DATA_DIR=/app/data
+      - LOGS_DIR=/app/logs
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs

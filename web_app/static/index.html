@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HyperOS Bootloader Unlocker - WebUI</title>
+  <link rel="icon" href="/assets/xiaomi.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header-card">
+      <div class="header-left">
+        <img src="/assets/forum_logo.png" alt="Logo" class="header-logo" onerror="this.style.display='none'" />
+        <div>
+          <h1>🔓 HyperOS Bootloader Unlocker</h1>
+          <p class="subtitle">Linux / Docker WebUI Edition • Milisaniyelik Pekin Saati Senkronizasyonu</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="clock-box">
+          <span class="clock-label">🇨🇳 Pekin Saati (Asia/Shanghai)</span>
+          <span id="beijingClock" class="clock-value">--:--:--</span>
+          <span id="ntpBadge" class="badge badge-muted">Yerel Saat</span>
+        </div>
+        <div class="clock-box" id="countdownBox" style="display: none;">
+          <span class="clock-label">⏳ Kalan Süre</span>
+          <span id="countdownValue" class="clock-value countdown-highlight">--:--:--</span>
+          <span id="triggerAtLabel" class="badge badge-info">Hedef: 00:00:00</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="main-grid">
+      <!-- Left: Settings -->
+      <section class="card">
+        <div class="card-header">
+          <h2>⚙️ Ayarlar</h2>
+          <div class="btn-inline-group">
+            <button type="button" class="btn btn-sm btn-outline" id="btnTokenHelp">🔑 Token Nasıl Alınır?</button>
+            <button type="button" class="btn btn-sm btn-outline" id="btnCookieModal">🍪 Cookie Yapıştır</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tokenInput">Token (<code>new_bbs_serviceToken</code>)</label>
+          <div class="input-with-btn">
+            <input type="password" id="tokenInput" placeholder="new_bbs_serviceToken değerini yapıştırın" autocomplete="off" />
+            <button type="button" class="btn btn-icon" id="btnToggleToken" title="Göster / Gizle">👁️</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="userIdInput">User ID (<code>userId</code>)</label>
+          <input type="text" id="userIdInput" placeholder="Xiaomi Kullanıcı ID'niz" autocomplete="off" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="threadInput">Thread Sayısı (1–50)</label>
+            <input type="number" id="threadInput" min="1" max="50" value="10" />
+          </div>
+          <div class="form-group">
+            <label for="feedtimeInput">Feedtime (ms) (0–5000)</label>
+            <input type="number" id="feedtimeInput" min="0" max="5000" value="450" />
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-title">📡 İstekten 1 Dakika Önce Ping Testi</span>
+            <span class="toggle-desc">İstek tetiklenmeden 60 saniye önce SGP API ping testi yapar</span>
+          </div>
+          <label class="toggle-switch" title="İstekten 1 dakika önce ping testi aç/kapat">
+            <input type="checkbox" id="prePingToggle" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="stack-buttons">
+          <button type="button" class="btn btn-info-grad" id="btnCheckToken">🔍 Token &amp; Yetki Durumu Kontrol Et</button>
+          <button type="button" class="btn btn-optimize" id="btnOptimize">⚡ Otomatik Optimizasyon (Ping Testi)</button>
+          <div class="btn-row-2">
+            <button type="button" class="btn btn-purple" id="btnAdvanced">🔧 Gelişmiş Ayarlar</button>
+            <button type="button" class="btn btn-secondary" id="btnSaveConfig">💾 Ayarları Kaydet</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Logs & Controls -->
+      <section class="card card-logs">
+        <div class="card-header">
+          <div>
+            <h2>📋 İşlem Günlüğü</h2>
+            <span class="log-filename" id="logFileLabel">📁 Log dosyası hazırlanıyor...</span>
+          </div>
+          <div class="btn-inline-group">
+            <label class="checkbox-inline" title="Yeni log geldikçe en alta kaydır">
+              <input type="checkbox" id="autoScrollCheck" checked />
+              Otomatik Kaydır
+            </label>
+            <button type="button" class="btn btn-sm btn-outline" id="btnLogFiles">📂 Log Dosyaları</button>
+          </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="progress-wrapper">
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBar" style="width: 0%;"></div>
+            <span class="progress-text" id="progressText">0%</span>
+          </div>
+          <div class="status-line">
+            <span id="statusBadge" class="status-pill status-idle">HAZIR</span>
+            <span id="statusMessage">Hazır - By SerdarOnline</span>
+          </div>
+        </div>
+
+        <!-- Terminal Log Box -->
+        <div id="logBox" class="log-box" aria-live="polite"></div>
+
+        <!-- Primary Controls -->
+        <div class="control-buttons">
+          <button type="button" class="btn btn-start" id="btnStart">🚀 Başlat</button>
+          <button type="button" class="btn btn-stop" id="btnStop" disabled>⛔ Durdur</button>
+          <button type="button" class="btn btn-test" id="btnTest">🧪 Test Et</button>
+          <button type="button" class="btn btn-clear" id="btnClear">🗑️ Temizle</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-bar">
+      <div class="footer-left">
+        <span>🔐 © 2026 <a href="https://forum.miuiturkiye.net/uyeler/serdaronline.99036/" target="_blank" rel="noopener">SerdarOnline</a> | <a href="https://forum.miuiturkiye.net/" target="_blank" rel="noopener">MiuiTürkiye</a></span>
+      </div>
+      <div class="footer-right">
+        <span id="sseStatus" class="sse-dot sse-connecting">● Bağlanıyor...</span>
+        <span class="version-tag">v1.2.0 Web</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal: Advanced Settings -->
+  <div class="modal-backdrop" id="modalAdvanced" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🔧 Gelişmiş Ayarlar</h3>
+        <button type="button" class="modal-close" data-close="modalAdvanced">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="advFailover">Failover Denemesi (1–5)</label>
+            <input type="number" id="advFailover" min="1" max="5" value="2" />
+          </div>
+          <div class="form-group">
+            <label for="advStagger">Thread Aralığı (ms) (0–50)</label>
+            <input type="number" id="advStagger" min="0" max="50" value="5" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="advTimeout">İstek Timeout (sn) (1–10)</label>
+            <input type="number" id="advTimeout" min="1" max="10" step="0.5" value="2" />
+          </div>
+          <div class="form-group">
+            <label for="advNtpServer">NTP Sunucusu</label>
+            <input type="text" id="advNtpServer" value="pool.ntp.org" placeholder="pool.ntp.org" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="advDnsPrefetch" checked />
+            🌐 DNS Ön Belleğe Alma (İşlem öncesi DNS çözümlemesi)
+          </label>
+        </div>
+        <div class="info-box">
+          <strong>🌍 Bölge:</strong> 🇸🇬 Singapur API (<code>sgp-api.buy.mi.com</code>) — Doğrulanmış aktif endpoint.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modalAdvanced">❌ İptal</button>
+        <button type="button" class="btn btn-start" id="btnApplyAdvanced">✅ Uygula ve Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Cookie Parser -->
+  <div class="modal-backdrop" id="modalCookie" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🍪 Cookie / Header Yapıştır</h3>
+        <button type="button" class="modal-close" data-close="modalCookie">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="help-text">
+          Tarayıcı Geliştirici Araçlarından (Network sekmesi <code>Cookie:</code> başlığı, <code>document.cookie</code> çıktısı veya Cookie-Editor JSON dışa aktarımı) kopyaladığınız metni aşağıya yapıştırın. <code>new_bbs_serviceToken</code> ve <code>userId</code> otomatik ayrıştırılır.
+        </p>
+        <div class="form-group">
+          <textarea id="rawCookieInput" rows="5" placeholder="new_bbs_serviceToken=...; userId=...;"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modalCookie">İptal</button>
+        <button type="button" class="btn btn-start" id="btnParseCookie">✨ Ayrıştır ve Doldur</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Token Guide -->
+  <div class="modal-backdrop" id="modalTokenHelp" style="display: none;">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>🔑 Token ve User ID Nasıl Alınır?</h3>
+        <button type="button" class="modal-close" data-close="modalTokenHelp">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ol class="guide-list">
+          <li>Tarayıcınızda <a href="https://new.c.mi.com/global/" target="_blank" rel="noopener">https://new.c.mi.com/global/</a> adresine gidin ve Xiaomi hesabınızla giriş yapın.</li>
+          <li><strong>Yöntem A (Önerilen — HttpOnly dahil tüm çerezler):</strong><br />
+            <code>F12</code> tuşuna basın → <strong>Application</strong> (Uygulama) → <strong>Cookies</strong> → <code>https://new.c.mi.com</code> bölümünü açın.<br />
+            <code>new_bbs_serviceToken</code> ve <code>userId</code> değerlerini kopyalayıp WebUI'a yapıştırın.
+          </li>
+          <li><strong>Yöntem B (Network Başlığından Toplu Yapıştırma):</strong><br />
+            <code>F12</code> → <strong>Network</strong> (Ağ) sekmesini açın, sayfayı yenileyin, herhangi bir <code>mi.com</code> isteğine tıklayın, <strong>Request Headers → Cookie</strong> satırını tamamen kopyalayıp WebUI'daki <strong>🍪 Cookie Yapıştır</strong> penceresine yapıştırın.
+          </li>
+          <li><strong>Yöntem C (Hızlı Console Kodu — HttpOnly olmayan çerezler için):</strong><br />
+            <div class="code-copy-box">
+              <code id="consoleSnippet">copy(document.cookie)</code>
+              <button type="button" class="btn btn-sm btn-outline" id="btnCopySnippet">📋 Kopyala</button>
+            </div>
+            <small>Eğer <code>new_bbs_serviceToken</code> <em>HttpOnly</em> işaretliyse <code>document.cookie</code> içinde görünmez; Yöntem A veya B'yi kullanın.</small>
+          </li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-start" data-close="modalTokenHelp">Anladım</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Log Files -->
+  <div class="modal-backdrop" id="modalLogFiles" style="display: none;">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>📂 Kayıtlı Log Dosyaları</h3>
+        <button type="button" class="modal-close" data-close="modalLogFiles">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="logFilesList" class="log-files-list">Yükleniyor...</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modalLogFiles">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

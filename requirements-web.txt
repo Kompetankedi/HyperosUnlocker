@@ -1,0 +1,7 @@
+# HyperOS Bootloader Unlocker - Linux/Docker WebUI Requirements
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.10.4
+urllib3==2.1.0
+ntplib==0.4.0
+pytz==2024.1

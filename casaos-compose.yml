@@ -1,0 +1,58 @@
+name: hyperos-unlocker
+services:
+  hyperos-unlocker:
+    image: hyperos-unlocker:latest
+    container_name: hyperos-unlocker
+    restart: unless-stopped
+    ports:
+      - target: 8080
+        published: "8080"
+        protocol: tcp
+    environment:
+      - PORT=8080
+      - TZ=Europe/Istanbul
+      - DATA_DIR=/app/data
+      - LOGS_DIR=/app/logs
+    volumes:
+      - type: bind
+        source: /DATA/AppData/hyperosunlocker/data
+        target: /app/data
+      - type: bind
+        source: /DATA/AppData/hyperosunlocker/logs
+        target: /app/logs
+    x-casaos:
+      envs:
+        - container: PORT
+          description:
+            en_us: WebUI Port
+        - container: TZ
+          description:
+            en_us: Timezone
+      ports:
+        - container: "8080"
+          description:
+            en_us: WebUI Port
+      volumes:
+        - container: /app/data
+          description:
+            en_us: Kalıcı ayarlar ve token
+        - container: /app/logs
+          description:
+            en_us: İşlem log dosyaları
+
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  main: hyperos-unlocker
+  author: SerdarOnline
+  category: Utilities
+  description:
+    en_us: Xiaomi HyperOS cihazlar için NTP senkronizasyonlu WebUI Bootloader Unlocker aracı.
+  tagline:
+    en_us: HyperOS Bootloader Unlocker WebUI
+  title:
+    en_us: HyperOS Unlocker
+  port_map: "8080"
+  scheme: http
+  index: /

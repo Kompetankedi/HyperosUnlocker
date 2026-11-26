@@ -1,0 +1,13 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+logs/
+data/
+dist/
+build/
+*.exe
+*.spec
+.git/
+.gitignore
